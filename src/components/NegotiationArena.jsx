@@ -1,6 +1,6 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowRight, ArrowLeft, Bot, User, Loader } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Bot, User, Loader, Volume2, Square } from 'lucide-react'
 import { api } from '../api'
 
 const AGENT_LABELS = {
@@ -57,12 +57,46 @@ function ZopaMap({ party1Pos, party2Pos, zopaLow, zopaHigh, maxAmount }) {
 
 function ChatMessage({ agent, text }) {
   const cfg = AGENT_LABELS[agent]
+  const [isPlaying, setIsPlaying] = useState(false)
+
+  const toggleSpeech = () => {
+    if (isPlaying) {
+      window.speechSynthesis.cancel()
+      setIsPlaying(false)
+    } else {
+      window.speechSynthesis.cancel()
+      const utterance = new SpeechSynthesisUtterance(text)
+      if (agent === 'mediator') {
+        utterance.pitch = 0.95
+        utterance.rate = 0.95
+      }
+      utterance.onend = () => setIsPlaying(false)
+      utterance.onerror = () => setIsPlaying(false)
+      window.speechSynthesis.speak(utterance)
+      setIsPlaying(true)
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      if (isPlaying) window.speechSynthesis.cancel()
+    }
+  }, [isPlaying])
+
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}
       style={{ marginBottom: 16 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-        <span className="dot-live" style={{ width: 7, height: 7, background: cfg.color, boxShadow: `0 0 6px ${cfg.color}` }}></span>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: cfg.color, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{cfg.label}</span>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span className="dot-live" style={{ width: 7, height: 7, background: cfg.color, boxShadow: `0 0 6px ${cfg.color}` }}></span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: cfg.color, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{cfg.label}</span>
+        </div>
+        {agent === 'mediator' && (
+          <button onClick={toggleSpeech} style={{ background: isPlaying ? 'rgba(255,92,92,0.1)' : 'rgba(245,174,28,0.1)', border: `1px solid ${isPlaying ? 'var(--red)' : 'var(--gold-border)'}`, borderRadius: 12, padding: '4px 8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, color: isPlaying ? 'var(--red)' : 'var(--gold)', transition: 'all 0.2s', outline: 'none' }} title="Listen to Verdict">
+            {isPlaying ? <Square size={10} fill="currentColor" /> : <Volume2 size={12} />}
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 'bold', letterSpacing: '0.05em' }}>{isPlaying ? 'STOP' : 'LISTEN'}</span>
+          </button>
+        )}
       </div>
       <div style={{ background: cfg.bg, border: `1px solid ${cfg.color}33`, borderRadius: 8, padding: '10px 14px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.65 }}>
         {text}
@@ -82,6 +116,7 @@ function TypingIndicator({ color }) {
     </div>
   )
 }
+
 
 export default function NegotiationArena({ caseData, intakeResult, precedentsData, setFinalSettlement, onNext, onBack }) {
   const [roundIndex, setRoundIndex] = useState(0)
