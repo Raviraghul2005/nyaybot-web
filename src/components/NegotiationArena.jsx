@@ -121,6 +121,7 @@ function TypingIndicator({ color }) {
 export default function NegotiationArena({ caseData, intakeResult, precedentsData, setFinalSettlement, onNext, onBack }) {
   const [roundIndex, setRoundIndex] = useState(0)
   const [messages, setMessages] = useState([])
+  const [customStrategy, setCustomStrategy] = useState('')
   const [loading, setLoading] = useState(false)
   const [converged, setConverged] = useState(false)
   const [roundRan, setRoundRan] = useState(false)  // tracks if at least one round was run
@@ -132,13 +133,19 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
     setMessages([])
     setConverged(false)
     setRoundRan(true)
+    
+    // Capture state immediately and clear the box
+    const strategyUsed = customStrategy;
+    setCustomStrategy('');
+
     try {
       const result = await api.negotiate(
         intakeResult,
         precedentsData?.cases || [],
         roundIndex + 1,
         positions.p1,
-        positions.p2
+        positions.p2,
+        strategyUsed
       )
       const d = result
 
@@ -222,6 +229,21 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
         </AnimatePresence>
         {loading && <TypingIndicator color="var(--gold)" />}
       </div>
+      
+      {/* Strategy Override Input */}
+      {!loading && !converged && (
+        <div style={{ marginBottom: 20 }}>
+          <input 
+            type="text" 
+            value={customStrategy}
+            onChange={e => setCustomStrategy(e.target.value)}
+            placeholder="Inject custom legal strategy or counter-offer (Optional)..."
+            style={{ width: '100%', padding: '12px 16px', borderRadius: 'var(--radius)', border: '1px solid var(--border)', background: 'rgba(255,255,255,0.03)', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', fontSize: 13, outline: 'none', transition: 'border-color 0.2s' }}
+            onFocus={e => e.target.style.borderColor = 'var(--teal)'}
+            onBlur={e => e.target.style.borderColor = 'var(--border)'}
+          />
+        </div>
+      )}
 
       {/* Settlement banner */}
       {converged && positions.recommended > 0 && (

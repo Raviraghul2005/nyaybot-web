@@ -11,6 +11,7 @@ const LANGUAGES = [
   { code: 'Telugu',   label: 'Telugu',        native: 'తెలుగు',    flag: '🇮🇳' },
   { code: 'Marathi',  label: 'Marathi',       native: 'मराठी',      flag: '🇮🇳' },
   { code: 'Bengali',  label: 'Bengali',       native: 'বাংলা',     flag: '🇮🇳' },
+  { code: 'Malayalam',label: 'Malayalam',     native: 'മലയാളം',   flag: '🇮🇳' },
   { code: 'Kannada',  label: 'Kannada',       native: 'ಕನ್ನಡ',    flag: '🇮🇳' },
 ]
 

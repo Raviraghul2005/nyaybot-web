@@ -26,13 +26,14 @@ export const api = {
   batna: (amount, precedents) =>
     post('/batna', { amount, precedents }),
 
-  negotiate: (intake, precedents, roundNum, party1Pos = null, party2Pos = null) =>
+  negotiate: (intake, precedents, roundNum, party1Pos = null, party2Pos = null, customStrategy = null) =>
     post('/negotiate', {
       intake,
       precedents,
       round_num: roundNum,
       party1_position: party1Pos,
       party2_position: party2Pos,
+      custom_strategy: customStrategy,
     }),
 
   draft: (intake, precedents, settlementAmount, party1, party2, caseId) =>
