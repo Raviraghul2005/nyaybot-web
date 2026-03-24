@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowRight, ArrowLeft, Bot, User, Loader, Volume2, Square } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Bot, User, Volume2, Square } from 'lucide-react'
 import { api } from '../api'
 
 const AGENT_LABELS = {
@@ -118,7 +118,7 @@ function TypingIndicator({ color }) {
 }
 
 
-export default function NegotiationArena({ caseData, intakeResult, precedentsData, setFinalSettlement, onNext, onBack }) {
+export default function NegotiationArena({ caseData, intakeResult, precedentsData, boundaryData, setFinalSettlement, onNext, onBack }) {
   const [roundIndex, setRoundIndex] = useState(0)
   const [messages, setMessages] = useState([])
   const [customStrategy, setCustomStrategy] = useState('')
@@ -127,6 +127,20 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
   const [roundRan, setRoundRan] = useState(false)  // tracks if at least one round was run
   const [positions, setPositions] = useState({ p1: caseData.amount, p2: 0, zopaLow: 0, zopaHigh: caseData.amount, recommended: 0 })
   const chatRef = useRef()
+
+  useEffect(() => {
+    if (boundaryData?.boundarySource === 'ml' && typeof boundaryData.boundaryHigh === 'number' && typeof boundaryData.boundaryLow === 'number') {
+      setPositions({
+        p1: boundaryData.boundaryHigh,
+        p2: boundaryData.boundaryLow,
+        zopaLow: boundaryData.boundaryLow,
+        zopaHigh: boundaryData.boundaryHigh,
+        recommended: boundaryData.predictedSettlement || 0,
+      })
+      return
+    }
+    setPositions({ p1: caseData.amount, p2: 0, zopaLow: 0, zopaHigh: caseData.amount, recommended: 0 })
+  }, [boundaryData, caseData.amount])
 
   const runRound = async () => {
     setLoading(true)
@@ -139,12 +153,19 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
     setCustomStrategy('');
 
     try {
+      const party1Pos = roundIndex === 0
+        ? (boundaryData?.boundarySource === 'ml' ? positions.p1 : null)
+        : positions.p1
+      const party2Pos = roundIndex === 0
+        ? (boundaryData?.boundarySource === 'ml' ? positions.p2 : null)
+        : positions.p2
+
       const result = await api.negotiate(
         intakeResult,
         precedentsData?.cases || [],
         roundIndex + 1,
-        positions.p1,
-        positions.p2,
+        party1Pos,
+        party2Pos,
         strategyUsed
       )
       const d = result
@@ -203,6 +224,13 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
       </div>
       <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--text-muted)', marginBottom: 16 }}>
         ROUND {roundIndex + 1} of 3 {converged && '· 🏁 Convergence Detected'}
+      </div>
+      <div className="card" style={{ padding: 14, marginBottom: 16, background: 'rgba(245,174,28,0.06)', border: '1px solid var(--gold-border)' }}>
+        <p style={{ margin: 0, fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6, fontFamily: 'var(--font-mono)' }}>
+          Boundary source: {boundaryData?.boundarySource || 'fallback'} ·
+          Suggested range: {boundaryData?.boundaryLow ?? '—'} to {boundaryData?.boundaryHigh ?? '—'} ·
+          Predicted settlement: {boundaryData?.predictedSettlement ?? '—'}
+        </p>
       </div>
 
       {/* ZOPA Map */}

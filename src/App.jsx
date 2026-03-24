@@ -42,6 +42,7 @@ export default function App() {
 
   // Shared API results passed between screens
   const [intakeResult, setIntakeResult] = useState(null)
+  const [boundaryData, setBoundaryData] = useState(null)
   const [precedentsData, setPrecedents] = useState(null)
   const [batnaResult, setBatnaResult] = useState(null)
   const [finalSettlement, setFinalSettlement] = useState(0)
@@ -62,6 +63,7 @@ export default function App() {
             caseData={caseData} setCaseData={setCaseData}
             onNext={goNext}
             setIntakeResult={setIntakeResult}
+            setBoundaryData={setBoundaryData}
             setPrecedents={setPrecedents}
           />
         )}
@@ -81,6 +83,7 @@ export default function App() {
         {step === 4 && (
           <NegotiationArena
             caseData={caseData} intakeResult={intakeResult} precedentsData={precedentsData}
+            boundaryData={boundaryData}
             setFinalSettlement={setFinalSettlement}
             onNext={goNext} onBack={goBack}
           />
