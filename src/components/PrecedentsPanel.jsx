@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, ArrowLeft, BookOpen, TrendingUp } from 'lucide-react'
+import { parseLegalese, LegaleseToggle } from './LegaleseParser'
 
 function SimilarityBar({ pct }) {
   return (
@@ -18,6 +20,7 @@ function SimilarityBar({ pct }) {
 }
 
 export default function PrecedentsPanel({ precedentsData, caseData, onNext, onBack }) {
+  const [legaleseEnabled, setLegaleseEnabled] = useState(false)
   const cases = precedentsData?.cases || []
   const avgSettled = precedentsData?.avg_settled || 0
   const countSearched = precedentsData?.count_searched || 20
@@ -31,9 +34,12 @@ export default function PrecedentsPanel({ precedentsData, caseData, onNext, onBa
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 34, lineHeight: 1.1, marginBottom: 10 }}>
           Similar <span className="text-gold">Indian Judgments</span>
         </h1>
-        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-          RAG retrieval via NyayBot Embeddings, cosine similarity over {countSearched} NCDRC + MSME Samadhaan cases.
-        </p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
+          <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, maxWidth: 600 }}>
+            RAG retrieval via NyayBot Embeddings, cosine similarity over {countSearched} NCDRC + MSME Samadhaan cases.
+          </p>
+          <LegaleseToggle enabled={legaleseEnabled} setEnabled={setLegaleseEnabled} />
+        </div>
       </div>
 
       {/* Stats */}
@@ -73,10 +79,10 @@ export default function PrecedentsPanel({ precedentsData, caseData, onNext, onBa
               </div>
               <SimilarityBar pct={p.similarity || 0} />
             </div>
-            <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 12 }}>{p.facts}</p>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 12 }}>{parseLegalese(p.facts, legaleseEnabled)}</p>
             <div style={{ background: 'rgba(245,174,28,0.05)', border: '1px solid var(--gold-border)', borderRadius: 6, padding: '8px 12px', fontSize: 12, color: 'var(--gold)', display: 'flex', gap: 8 }}>
               <TrendingUp size={13} style={{ flexShrink: 0, marginTop: 1 }} />
-              <span>{p.key_principle}</span>
+              <span>{parseLegalese(p.key_principle, legaleseEnabled)}</span>
             </div>
             <div style={{ display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
               {[
