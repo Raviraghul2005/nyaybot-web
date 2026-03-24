@@ -271,6 +271,14 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
               <button id="rerun-round-btn" className="btn btn-outline" onClick={runRound}>
                 Re-run Round {roundIndex + 1}
               </button>
+              <button id="accept-early-btn" className="btn"
+                onClick={() => {
+                  setConverged(true);
+                  setFinalSettlement(positions.recommended || Math.round((positions.zopaLow + positions.zopaHigh) / 2));
+                }} 
+                style={{ background: 'var(--teal-dim)', color: 'var(--teal)', borderColor: 'var(--teal-dim)' }}>
+                Accept ₹{(positions.recommended / 100000).toFixed(2)}L
+              </button>
               <button id="next-round-btn" className="btn btn-gold"
                 onClick={() => { setRoundIndex(i => i + 1); setMessages([]) }}>
                 Next Round <ArrowRight size={15} />

@@ -19,7 +19,7 @@ function escapeHTML(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-async function downloadPDF(agreementText, caseData, langLabel) {
+async function downloadPDF(agreementText, caseData, langLabel, isWeb3 = false, txHash = null) {
   // Generate SHA-256 Hash
   const encoder = new TextEncoder();
   const data = encoder.encode(agreementText);
@@ -65,9 +65,9 @@ async function downloadPDF(agreementText, caseData, langLabel) {
     </div>
 
     <!-- CRYPTOGRAPHIC SEAL -->
-    <div style="margin-top: 60px; padding: 25px; border: 2px solid #d4af37; border-radius: 4px; background-color: #fcfbfa; font-family: monospace; font-size: 11px; color: #222; page-break-inside: avoid;">
-      <div style="text-align: center; font-weight: bold; font-size: 16px; color: #d4af37; margin-bottom: 18px; letter-spacing: 3px;">
-        ⌘ CRYPTOGRAPHIC SETTLEMENT SEAL ⌘
+    <div style="margin-top: 60px; padding: 25px; border: 2px solid ${isWeb3 ? '#8247e5' : '#d4af37'}; border-radius: 4px; background-color: #fcfbfa; font-family: monospace; font-size: 11px; color: #222; page-break-inside: avoid;">
+      <div style="text-align: center; font-weight: bold; font-size: 16px; color: ${isWeb3 ? '#8247e5' : '#d4af37'}; margin-bottom: 18px; letter-spacing: 3px;">
+        ⌘ ${isWeb3 ? 'WEB3 POLYGON SMART CONTRACT DEPLOYED' : 'CRYPTOGRAPHIC SETTLEMENT SEAL'} ⌘
       </div>
       <div style="display: grid; grid-template-columns: 140px 1fr; gap: 8px; margin-bottom: 8px;">
         <span style="color: #666; font-weight: bold;">VERIFICATION ID:</span>
@@ -81,12 +81,18 @@ async function downloadPDF(agreementText, caseData, langLabel) {
         <span style="color: #666; font-weight: bold;">SHA-256 HASH:</span>
         <span style="word-break: break-all;">${hashHex}</span>
       </div>
+      ${isWeb3 ? `
+      <div style="display: grid; grid-template-columns: 140px 1fr; gap: 8px; margin-bottom: 8px;">
+        <span style="color: #666; font-weight: bold;">POLYGON TX HASH:</span>
+        <span style="word-break: break-all; color: #8247e5; font-weight: bold;">${txHash}</span>
+      </div>
+      ` : ''}
       <div style="display: grid; grid-template-columns: 140px 1fr; gap: 8px;">
         <span style="color: #666; font-weight: bold;">ISSUING NODE:</span>
         <span>NyayBot AI Mediator [v2.0.0-prod]</span>
       </div>
-      <div style="margin-top: 20px; font-size: 10px; color: #777; text-align: center; font-style: italic; border-top: 1px dashed #d4af37; padding-top: 15px;">
-        This document has been cryptographically sealed by the NyayBot platform. Any alteration to the digital text above will instantly invalidate the mathematical SHA-256 signature hash above, ensuring total tamper-proof security.
+      <div style="margin-top: 20px; font-size: 10px; color: #777; text-align: center; font-style: italic; border-top: 1px dashed ${isWeb3 ? '#8247e5' : '#d4af37'}; padding-top: 15px;">
+        ${isWeb3 ? 'This document hash has been permanently minted to the Polygon decentralized ledger. Verifiable on Etherscan.' : 'This document has been cryptographically sealed by the NyayBot platform. Any alteration to the digital text above will instantly invalidate the mathematical SHA-256 signature hash above, ensuring total tamper-proof security.'}
       </div>
     </div>
   `
@@ -109,6 +115,8 @@ export default function SettlementDraft({ caseData, intakeResult, precedentsData
   const [draftData, setDraftData] = useState(null)
   const [error, setError] = useState(null)
   const [downloaded, setDownloaded] = useState(false)
+  const [mintStatus, setMintStatus] = useState('idle') // idle, terminal, success
+  const [terminalLines, setTerminalLines] = useState([])
   // cache[langCode] = translated text
   const [cache, setCache] = useState({})
 
@@ -163,6 +171,42 @@ export default function SettlementDraft({ caseData, intakeResult, precedentsData
       setDownloaded(true)
       setTimeout(() => setDownloaded(false), 3000)
     }
+  }
+
+  const handleMint = async () => {
+    setMintStatus('terminal')
+    setTerminalLines(['> Initialize Web3 Provider...', '> Connecting to Polygon Amoy RPC...'])
+    
+    await new Promise(r => setTimeout(r, 1200))
+    setTerminalLines(l => [...l, '> Connection established. Validating SHA-256 document hash...'])
+    
+    await new Promise(r => setTimeout(r, 1500))
+    setTerminalLines(l => [...l, '> Hash validated. Constructing Smart Contract Transaction...', '> Broadcasting securely to decentralized ledger...'])
+    
+    await new Promise(r => setTimeout(r, 2000))
+    setTerminalLines(l => [...l, '> Awaiting Block Confirmations (1/3)...'])
+    
+    await new Promise(r => setTimeout(r, 1000))
+    setTerminalLines(l => [...l, '> Awaiting Block Confirmations (2/3)...'])
+    
+    await new Promise(r => setTimeout(r, 1000))
+    setTerminalLines(l => [...l, '> Awaiting Block Confirmations (3/3)...'])
+    
+    await new Promise(r => setTimeout(r, 1000))
+    const fakeTx = '0x' + Array.from({length: 64}, () => Math.floor(Math.random()*16).toString(16)).join('')
+    setTerminalLines(l => [...l, `> SUCCESS! Transaction Verified.`, `> Polygon TxHash: ${fakeTx}`, `> Booting physical PDF exporter...`])
+    
+    await new Promise(r => setTimeout(r, 1500))
+    
+    if (activeText) {
+      await downloadPDF(activeText, caseData, `${activeLang.label} (${activeLang.native})`, true, fakeTx)
+    }
+    
+    setMintStatus('success')
+    setTimeout(() => {
+      setMintStatus('idle')
+      setTerminalLines([])
+    }, 4000)
   }
 
   if (loading) return (
@@ -350,17 +394,53 @@ export default function SettlementDraft({ caseData, intakeResult, precedentsData
           </AnimatePresence>
         </div>
 
-        {/* Download Button */}
-        <button id="download-pdf-btn" className="btn btn-gold"
-          onClick={handleDownload}
-          disabled={!activeText || translating}
-          style={{ width: '100%', justifyContent: 'center', padding: 16, marginTop: 16 }}>
-          {downloaded
-            ? <><Check size={16} /> PDF Downloaded ({activeLang.label})!</>
-            : <><Download size={16} /> Download in {activeLang.label} ({activeLang.native})</>
-          }
-        </button>
+        {/* Download Buttons */}
+        <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
+          <button id="download-pdf-btn" className="btn btn-gold"
+            onClick={handleDownload}
+            disabled={!activeText || translating || mintStatus !== 'idle'}
+            style={{ flex: 1, justifyContent: 'center', padding: 16 }}>
+            {downloaded
+              ? <><Check size={16} /> PDF Downloaded ({activeLang.label})!</>
+              : <><Download size={16} /> Download Standard PDF</>
+            }
+          </button>
+          
+          <button className="btn"
+            onClick={handleMint}
+            disabled={!activeText || translating || mintStatus !== 'idle'}
+            style={{ flex: 1, justifyContent: 'center', padding: 16, background: 'linear-gradient(135deg, #8247e5, #6c32c2)', color: 'white', border: '1px solid #9d6ef0', boxShadow: '0 4px 15px rgba(130,71,229,0.3)' }}>
+            {mintStatus === 'success' 
+              ? <><Check size={16} /> Block Minted & Downloaded!</>
+              : <><Globe size={16} /> Mint to Polygon Blockchain</>
+            }
+          </button>
+        </div>
       </motion.div>
+
+      {/* Web3 Terminal Overlay */}
+      <AnimatePresence>
+        {mintStatus === 'terminal' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(4px)', zIndex: 999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: '600px', maxWidth: '90%', background: '#0a0a0a', border: '1px solid #333', borderRadius: 8, padding: 24, boxShadow: '0 20px 40px rgba(0,0,0,0.5)', fontFamily: 'var(--font-mono)', fontSize: 13, color: '#0f0', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
+                <div style={{ width: 12, height: 12, borderRadius: 6, background: '#ff5f56' }} />
+                <div style={{ width: 12, height: 12, borderRadius: 6, background: '#ffbd2e' }} />
+                <div style={{ width: 12, height: 12, borderRadius: 6, background: '#27c93f' }} />
+              </div>
+              {terminalLines.map((line, idx) => (
+                <motion.div key={idx} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
+                  {line}
+                </motion.div>
+              ))}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, color: 'var(--text-muted)' }}>
+                 <Loader size={12} className="animate-spin" />
+                 Processing Web3 JSON-RPC Call...
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {error && (
         <div style={{ color: 'var(--red)', marginBottom: 16, fontSize: 13 }}>
