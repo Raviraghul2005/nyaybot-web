@@ -45,6 +45,7 @@ export default function App() {
   const [precedentsData, setPrecedents] = useState(null)
   const [batnaResult, setBatnaResult] = useState(null)
   const [finalSettlement, setFinalSettlement] = useState(0)
+  const [legaleseEnabled, setLegaleseEnabled] = useState(false)
 
   const goNext = () => setStep(s => Math.min(s + 1, STEPS.length))
   const goBack = () => setStep(s => Math.max(s - 1, 1))
@@ -52,7 +53,7 @@ export default function App() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {step > 0 && <Header />}
+      {step > 0 && <Header legaleseEnabled={legaleseEnabled} setLegaleseEnabled={setLegaleseEnabled} />}
       {step > 0 && <StepNav steps={STEPS} current={step} goTo={goTo} />}
 
       <main style={{ flex: 1, padding: step === 0 ? '0' : '32px 24px', maxWidth: step === 0 ? '100%' : 900, margin: '0 auto', width: '100%' }}>
@@ -63,11 +64,13 @@ export default function App() {
             onNext={goNext}
             setIntakeResult={setIntakeResult}
             setPrecedents={setPrecedents}
+            legaleseEnabled={legaleseEnabled}
           />
         )}
         {step === 2 && (
           <PrecedentsPanel
             precedentsData={precedentsData} caseData={caseData}
+            legaleseEnabled={legaleseEnabled}
             onNext={goNext} onBack={goBack}
           />
         )}
@@ -75,6 +78,7 @@ export default function App() {
           <BatnaCalculator
             caseData={caseData} intakeResult={intakeResult} precedentsData={precedentsData}
             setBatnaResult={setBatnaResult}
+            legaleseEnabled={legaleseEnabled}
             onNext={goNext} onBack={goBack}
           />
         )}
@@ -82,6 +86,7 @@ export default function App() {
           <NegotiationArena
             caseData={caseData} intakeResult={intakeResult} precedentsData={precedentsData}
             setFinalSettlement={setFinalSettlement}
+            legaleseEnabled={legaleseEnabled}
             onNext={goNext} onBack={goBack}
           />
         )}
@@ -89,6 +94,7 @@ export default function App() {
           <SettlementDraft
             caseData={caseData} intakeResult={intakeResult}
             precedentsData={precedentsData}
+            legaleseEnabled={legaleseEnabled}
             settlementAmount={finalSettlement || Math.round(caseData.amount * 0.625)}
             onBack={goBack}
           />

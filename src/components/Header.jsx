@@ -1,6 +1,7 @@
 import { Scale, Cpu } from 'lucide-react'
+import { LegaleseToggle } from './LegaleseParser'
 
-export default function Header() {
+export default function Header({ legaleseEnabled, setLegaleseEnabled }) {
   return (
     <header style={{
       borderBottom: '1px solid var(--border)',
@@ -33,6 +34,9 @@ export default function Header() {
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        {setLegaleseEnabled && (
+          <LegaleseToggle enabled={legaleseEnabled} setEnabled={setLegaleseEnabled} />
+        )}
         <span className="badge badge-teal" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <Cpu size={11} />
           NyayBot AI Engine

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, ArrowLeft, CheckCircle2, XCircle, Calculator, Loader } from 'lucide-react'
 import { api } from '../api'
+import { parseLegalese } from './LegaleseParser'
 
 function AnimatedBar({ value, max, color, delay = 0 }) {
   const pct = Math.min(100, (value / max) * 100)
@@ -14,7 +15,7 @@ function AnimatedBar({ value, max, color, delay = 0 }) {
   )
 }
 
-export default function BatnaCalculator({ caseData, intakeResult, precedentsData, setBatnaResult, onNext, onBack }) {
+export default function BatnaCalculator({ caseData, intakeResult, precedentsData, setBatnaResult, onNext, onBack, legaleseEnabled }) {
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
@@ -57,7 +58,7 @@ export default function BatnaCalculator({ caseData, intakeResult, precedentsData
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
       <div style={{ marginBottom: 28 }}>
-        <p className="font-mono text-muted" style={{ fontSize: 11, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 8 }}>Step 03 — BATNA Calculator</p>
+        <p className="font-mono text-muted" style={{ fontSize: 11, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 8 }}>{parseLegalese('Step 03 — BATNA Calculator', legaleseEnabled)}</p>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 34, lineHeight: 1.1, marginBottom: 10 }}>
           The <span className="text-gold">Math</span> of Settling
         </h1>
@@ -111,7 +112,7 @@ export default function BatnaCalculator({ caseData, intakeResult, precedentsData
 
         {/* Settle */}
         <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }}
-          className="card card-teal" style={{ padding: 28, position: 'relative', overflow: 'hidden' }}>
+          className="card card-teal" style={{ padding: 28, position: 'relative' }}>
           <div style={{ position: 'absolute', top: 0, left: 0, width: 140, height: 140, background: 'var(--teal)', opacity: 0.08, filter: 'blur(35px)', borderRadius: '50%' }}></div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 24 }}>
@@ -123,7 +124,7 @@ export default function BatnaCalculator({ caseData, intakeResult, precedentsData
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, fontSize: 13, color: 'var(--text-secondary)' }}>
-                <span>Likely Settlement ZOPA</span>
+                <span>{parseLegalese('Likely Settlement ZOPA', legaleseEnabled)}</span>
                 <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--teal)' }}>
                   ₹{(settle.range_low / 100000).toFixed(1)}L – ₹{(settle.range_high / 100000).toFixed(1)}L
                 </span>

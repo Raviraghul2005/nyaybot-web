@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowRight, ArrowLeft, Bot, User, Loader, Volume2, Square } from 'lucide-react'
 import { api } from '../api'
+import { parseLegalese } from './LegaleseParser'
 
 const AGENT_LABELS = {
   mediator: { label: 'Mediator', color: 'var(--gold)', bg: 'var(--gold-dim)' },
@@ -118,10 +119,11 @@ function TypingIndicator({ color }) {
 }
 
 
-export default function NegotiationArena({ caseData, intakeResult, precedentsData, setFinalSettlement, onNext, onBack }) {
+export default function NegotiationArena({ caseData, intakeResult, precedentsData, setFinalSettlement, onNext, onBack, legaleseEnabled }) {
   const [roundIndex, setRoundIndex] = useState(0)
   const [messages, setMessages] = useState([])
   const [customStrategy, setCustomStrategy] = useState('')
+  const [showStrategyInput, setShowStrategyInput] = useState(false)
   const [loading, setLoading] = useState(false)
   const [converged, setConverged] = useState(false)
   const [roundRan, setRoundRan] = useState(false)  // tracks if at least one round was run
@@ -225,23 +227,34 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
           </div>
         )}
         <AnimatePresence>
-          {messages.map((m, i) => <ChatMessage key={i} agent={m.agent} text={m.text} />)}
+          {messages.map((m, i) => <ChatMessage key={i} agent={m.agent} text={parseLegalese(m.text, legaleseEnabled)} />)}
         </AnimatePresence>
         {loading && <TypingIndicator color="var(--gold)" />}
       </div>
       
       {/* Strategy Override Input */}
       {!loading && !converged && (
-        <div style={{ marginBottom: 20 }}>
-          <input 
-            type="text" 
-            value={customStrategy}
-            onChange={e => setCustomStrategy(e.target.value)}
-            placeholder="Inject custom legal strategy or counter-offer (Optional)..."
-            style={{ width: '100%', padding: '12px 16px', borderRadius: 'var(--radius)', border: '1px solid var(--border)', background: 'rgba(255,255,255,0.03)', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', fontSize: 13, outline: 'none', transition: 'border-color 0.2s' }}
-            onFocus={e => e.target.style.borderColor = 'var(--teal)'}
-            onBlur={e => e.target.style.borderColor = 'var(--border)'}
-          />
+        <div style={{ marginBottom: 20, textAlign: 'center' }}>
+          {!showStrategyInput ? (
+            <button className="btn btn-outline" onClick={() => setShowStrategyInput(true)} style={{ fontSize: 12, borderStyle: 'dashed', margin: '0 auto' }}>
+              ⚙️ Inject Custom Strategy
+            </button>
+          ) : (
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}>
+              <input 
+                type="text" 
+                value={customStrategy}
+                onChange={e => setCustomStrategy(e.target.value)}
+                placeholder="Type custom legal strategy or counter-offer..."
+                style={{ width: '100%', padding: '12px 16px', borderRadius: 'var(--radius)', border: '1px solid var(--border)', background: 'rgba(255,255,255,0.03)', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', fontSize: 13, outline: 'none', transition: 'border-color 0.2s' }}
+                onFocus={e => e.target.style.borderColor = 'var(--teal)'}
+                onBlur={e => e.target.style.borderColor = 'var(--border)'}
+              />
+              <div style={{ textAlign: 'right', marginTop: 8 }}>
+                <button onClick={() => setShowStrategyInput(false)} style={{ fontSize: 11, color: 'var(--text-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}>Cancel</button>
+              </div>
+            </motion.div>
+          )}
         </div>
       )}
 
@@ -268,9 +281,6 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
           {/* Show Re-run and Next Round when this round is done and more rounds remain */}
           {!loading && messages.length > 0 && !converged && !isLastRound && (
             <>
-              <button id="rerun-round-btn" className="btn btn-outline" onClick={runRound}>
-                Re-run Round {roundIndex + 1}
-              </button>
               <button id="accept-early-btn" className="btn"
                 onClick={() => {
                   setConverged(true);
@@ -280,23 +290,25 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
                 Accept ₹{(positions.recommended / 100000).toFixed(2)}L
               </button>
               <button id="next-round-btn" className="btn btn-gold"
-                onClick={() => { setRoundIndex(i => i + 1); setMessages([]) }}>
-                Next Round <ArrowRight size={15} />
+                onClick={() => { setRoundIndex(i => i + 1); setMessages([]); setShowStrategyInput(false); }}>
+                Let AI Continue (Next Round) <ArrowRight size={15} />
               </button>
             </>
           )}
           {/* Fallback pattern for last round errors */}
           {!loading && messages.length > 0 && !converged && isLastRound && (
-            <button id="retry-last-round-btn" className="btn btn-gold" onClick={runRound}>
-              Retry Round 3
-            </button>
+             <button id="accept-early-btn" className="btn"
+                onClick={() => {
+                  setConverged(true);
+                  setFinalSettlement(positions.recommended || Math.round((positions.zopaLow + positions.zopaHigh) / 2));
+                }} 
+                style={{ background: 'var(--teal-dim)', color: 'var(--teal)', borderColor: 'var(--teal-dim)' }}>
+                Accept Final Offer ₹{(positions.recommended / 100000).toFixed(2)}L
+              </button>
           )}
           {/* Converged: go to settlement */}
           {converged && (
             <>
-              <button id="rerun-converged-btn" className="btn btn-outline" onClick={runRound}>
-                Re-run Round
-              </button>
               <button id="draft-settlement-btn" className="btn btn-gold" onClick={onNext}>
                 Draft Settlement <ArrowRight size={15} />
               </button>

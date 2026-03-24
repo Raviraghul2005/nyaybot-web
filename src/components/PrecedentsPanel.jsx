@@ -19,8 +19,7 @@ function SimilarityBar({ pct }) {
   )
 }
 
-export default function PrecedentsPanel({ precedentsData, caseData, onNext, onBack }) {
-  const [legaleseEnabled, setLegaleseEnabled] = useState(false)
+export default function PrecedentsPanel({ precedentsData, caseData, onNext, onBack, legaleseEnabled }) {
   const cases = precedentsData?.cases || []
   const avgSettled = precedentsData?.avg_settled || 0
   const countSearched = precedentsData?.count_searched || 20
@@ -38,7 +37,6 @@ export default function PrecedentsPanel({ precedentsData, caseData, onNext, onBa
           <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, maxWidth: 600 }}>
             RAG retrieval via NyayBot Embeddings, cosine similarity over {countSearched} NCDRC + MSME Samadhaan cases.
           </p>
-          <LegaleseToggle enabled={legaleseEnabled} setEnabled={setLegaleseEnabled} />
         </div>
       </div>
 

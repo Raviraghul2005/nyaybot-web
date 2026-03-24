@@ -109,7 +109,7 @@ async function downloadPDF(agreementText, caseData, langLabel, isWeb3 = false, t
   }).save()
 }
 
-export default function SettlementDraft({ caseData, intakeResult, precedentsData, settlementAmount, onBack }) {
+export default function SettlementDraft({ caseData, intakeResult, precedentsData, settlementAmount, onBack, legaleseEnabled }) {
   const [activeLang, setActiveLang] = useState(LANGUAGES[0])
   const [loading, setLoading] = useState(true)
   const [translating, setTranslating] = useState(false)
@@ -118,9 +118,8 @@ export default function SettlementDraft({ caseData, intakeResult, precedentsData
   const [downloaded, setDownloaded] = useState(false)
   const [mintStatus, setMintStatus] = useState('idle') // idle, terminal, success
   const [terminalLines, setTerminalLines] = useState([])
-  // cache[langCode] = translated text
+    // cache[langCode] = translated text
   const [cache, setCache] = useState({})
-  const [legaleseEnabled, setLegaleseEnabled] = useState(false)
 
   // Fetch the English draft on mount
   useEffect(() => {
@@ -233,7 +232,6 @@ export default function SettlementDraft({ caseData, intakeResult, precedentsData
           <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, maxWidth: 600 }}>
             Drafted by the NyayBot Drafter Agent · Available in 7 Indian languages
           </p>
-          <LegaleseToggle enabled={legaleseEnabled} setEnabled={setLegaleseEnabled} />
         </div>
       </div>
 

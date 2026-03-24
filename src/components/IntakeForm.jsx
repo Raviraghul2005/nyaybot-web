@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, FileText, Zap, AlertCircle, UploadCloud, X, CheckCircle } from 'lucide-react'
 import { api } from '../api'
+import { parseLegalese } from './LegaleseParser'
 
 const BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
@@ -34,7 +35,7 @@ async function readFileAsText(file) {
   }
 }
 
-export default function IntakeForm({ caseData, setCaseData, onNext, setIntakeResult, setPrecedents }) {
+export default function IntakeForm({ caseData, setCaseData, onNext, setIntakeResult, setPrecedents, legaleseEnabled }) {
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
@@ -274,14 +275,14 @@ export default function IntakeForm({ caseData, setCaseData, onNext, setIntakeRes
           </div>
           <div style={{ background: 'rgba(0,201,167,0.06)', borderRadius: 8, padding: '10px 14px' }}>
             <div style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginBottom: 6, textTransform: 'uppercase' }}>AI Strength Assessment</div>
-            <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.65 }}>{result.strength_reasoning}</p>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.65 }}>{parseLegalese(result.strength_reasoning, legaleseEnabled)}</p>
           </div>
           {result.key_facts?.length > 0 && (
             <div style={{ background: 'rgba(0,201,167,0.06)', borderRadius: 8, padding: '10px 14px', marginTop: 12 }}>
               <div style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginBottom: 8, textTransform: 'uppercase' }}>Extracted Key Facts</div>
               <ul style={{ margin: 0, paddingLeft: 16 }}>
                 {result.key_facts.map((f, i) => (
-                  <li key={i} style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.65 }}>{f}</li>
+                  <li key={i} style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.65 }}>{parseLegalese(f, legaleseEnabled)}</li>
                 ))}
               </ul>
             </div>
