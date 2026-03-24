@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, Download, FileCheck, Languages, Check, Loader, Globe } from 'lucide-react'
 import { api } from '../api'
 import html2pdf from 'html2pdf.js'
+import { parseLegalese, LegaleseToggle } from './LegaleseParser'
 
 const LANGUAGES = [
   { code: 'English',  label: 'English',      native: 'English',    flag: '🇬🇧' },
@@ -119,6 +120,7 @@ export default function SettlementDraft({ caseData, intakeResult, precedentsData
   const [terminalLines, setTerminalLines] = useState([])
   // cache[langCode] = translated text
   const [cache, setCache] = useState({})
+  const [legaleseEnabled, setLegaleseEnabled] = useState(false)
 
   // Fetch the English draft on mount
   useEffect(() => {
@@ -227,9 +229,12 @@ export default function SettlementDraft({ caseData, intakeResult, precedentsData
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 34, lineHeight: 1.1, marginBottom: 10 }}>
           Settlement <span className="text-gold">Agreement</span>
         </h1>
-        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-          Drafted by the NyayBot Drafter Agent · Available in 7 Indian languages
-        </p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
+          <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, maxWidth: 600 }}>
+            Drafted by the NyayBot Drafter Agent · Available in 7 Indian languages
+          </p>
+          <LegaleseToggle enabled={legaleseEnabled} setEnabled={setLegaleseEnabled} />
+        </div>
       </div>
 
       {/* Amount Hero */}
@@ -270,8 +275,8 @@ export default function SettlementDraft({ caseData, intakeResult, precedentsData
           </div>
           {draftData.key_terms.map(({ term, value }) => (
             <div key={term} style={{ display: 'flex', gap: 16, borderBottom: '1px solid var(--border)', paddingBottom: 6, marginBottom: 6, fontFamily: 'var(--font-mono)', fontSize: 12 }}>
-              <span style={{ color: 'var(--text-muted)', minWidth: 200, flexShrink: 0 }}>{term}</span>
-              <span style={{ color: 'var(--text-primary)' }}>{value}</span>
+              <span style={{ color: 'var(--text-muted)', minWidth: 200, flexShrink: 0 }}>{parseLegalese(term, legaleseEnabled)}</span>
+              <span style={{ color: 'var(--text-primary)' }}>{parseLegalese(value, legaleseEnabled)}</span>
             </div>
           ))}
           <div style={{ marginTop: 16, padding: 12, background: 'var(--gold-dim)', borderRadius: 6, fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
@@ -366,7 +371,7 @@ export default function SettlementDraft({ caseData, intakeResult, precedentsData
                   wordBreak: 'break-word',
                   margin: 0,
                 }}>
-                {activeText || '(Awaiting draft generation…)'}
+                {parseLegalese(activeText, legaleseEnabled) || '(Awaiting draft generation…)'}
               </motion.pre>
             </AnimatePresence>
           </div>
