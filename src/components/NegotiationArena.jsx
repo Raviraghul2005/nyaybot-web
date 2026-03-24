@@ -204,7 +204,7 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
         ))}
       </div>
       <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--text-muted)', marginBottom: 16 }}>
-        ROUND {roundIndex + 1} of 3 {converged && '· 🏁 Convergence Detected'}
+        ROUND {roundIndex + 1} of 3 {converged && '·  Convergence Detected'}
       </div>
 
       {/* ZOPA Map */}
