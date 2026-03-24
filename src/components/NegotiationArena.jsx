@@ -263,7 +263,7 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
           style={{ background: 'linear-gradient(135deg,var(--gold-dim),rgba(0,201,167,0.08))', border: '1px solid var(--gold-border)', borderRadius: 'var(--radius)', padding: '20px 24px', marginBottom: 20, textAlign: 'center' }}>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 24, marginBottom: 6 }}>
-            🏁 Recommended Settlement: <span className="text-gold">₹{(positions.recommended / 100000).toFixed(2)}L</span>
+            Recommended Settlement: <span className="text-gold">₹{(positions.recommended / 100000).toFixed(2)}L</span>
           </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>AI Mediator has found a convergence point. Proceed to draft the agreement.</p>
         </motion.div>
