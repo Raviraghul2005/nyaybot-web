@@ -135,7 +135,7 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
     setMessages([])
     setConverged(false)
     setRoundRan(true)
-    
+
     // Capture state immediately and clear the box
     const strategyUsed = customStrategy;
     setCustomStrategy('');
@@ -231,7 +231,7 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
         </AnimatePresence>
         {loading && <TypingIndicator color="var(--gold)" />}
       </div>
-      
+
       {/* Strategy Override Input */}
       {!loading && !converged && (
         <div style={{ marginBottom: 20, textAlign: 'center' }}>
@@ -241,8 +241,8 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
             </button>
           ) : (
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 value={customStrategy}
                 onChange={e => setCustomStrategy(e.target.value)}
                 placeholder="Type custom legal strategy or counter-offer..."
@@ -263,7 +263,7 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
           style={{ background: 'linear-gradient(135deg,var(--gold-dim),rgba(0,201,167,0.08))', border: '1px solid var(--gold-border)', borderRadius: 'var(--radius)', padding: '20px 24px', marginBottom: 20, textAlign: 'center' }}>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 24, marginBottom: 6 }}>
-            🏁 Recommended Settlement: <span className="text-gold">₹{(positions.recommended / 100000).toFixed(2)}L</span>
+            Recommended Settlement: <span className="text-gold">₹{(positions.recommended / 100000).toFixed(2)}L</span>
           </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>AI Mediator has found a convergence point. Proceed to draft the agreement.</p>
         </motion.div>
@@ -285,7 +285,7 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
                 onClick={() => {
                   setConverged(true);
                   setFinalSettlement(positions.recommended || Math.round((positions.zopaLow + positions.zopaHigh) / 2));
-                }} 
+                }}
                 style={{ background: 'var(--teal-dim)', color: 'var(--teal)', borderColor: 'var(--teal-dim)' }}>
                 Accept ₹{(positions.recommended / 100000).toFixed(2)}L
               </button>
@@ -297,14 +297,14 @@ export default function NegotiationArena({ caseData, intakeResult, precedentsDat
           )}
           {/* Fallback pattern for last round errors */}
           {!loading && messages.length > 0 && !converged && isLastRound && (
-             <button id="accept-early-btn" className="btn"
-                onClick={() => {
-                  setConverged(true);
-                  setFinalSettlement(positions.recommended || Math.round((positions.zopaLow + positions.zopaHigh) / 2));
-                }} 
-                style={{ background: 'var(--teal-dim)', color: 'var(--teal)', borderColor: 'var(--teal-dim)' }}>
-                Accept Final Offer ₹{(positions.recommended / 100000).toFixed(2)}L
-              </button>
+            <button id="accept-early-btn" className="btn"
+              onClick={() => {
+                setConverged(true);
+                setFinalSettlement(positions.recommended || Math.round((positions.zopaLow + positions.zopaHigh) / 2));
+              }}
+              style={{ background: 'var(--teal-dim)', color: 'var(--teal)', borderColor: 'var(--teal-dim)' }}>
+              Accept Final Offer ₹{(positions.recommended / 100000).toFixed(2)}L
+            </button>
           )}
           {/* Converged: go to settlement */}
           {converged && (
