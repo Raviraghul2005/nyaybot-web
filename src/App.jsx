@@ -36,6 +36,8 @@ const SEED_CASE = {
   forum: 'MSME Samadhaan Facilitation Council',
 }
 
+import { AnimatePresence, motion } from 'framer-motion'
+
 export default function App() {
   const [step, setStep] = useState(0)
   const [caseData, setCaseData] = useState(SEED_CASE)
@@ -51,54 +53,77 @@ export default function App() {
   const goBack = () => setStep(s => Math.max(s - 1, 1))
   const goTo = (n) => { if (n <= step) setStep(n) }
 
+  const handleMouseMove = (e) => {
+    const root = document.documentElement;
+    const x = (e.clientX / window.innerWidth) * 100;
+    const y = (e.clientY / window.innerHeight) * 100;
+    root.style.setProperty('--mouse-x', `${x}%`);
+    root.style.setProperty('--mouse-y', `${y}%`);
+  }
+
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div 
+      onMouseMove={handleMouseMove}
+      style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
+    >
+      <div className="scanner-overlay" />
       {step > 0 && <Header legaleseEnabled={legaleseEnabled} setLegaleseEnabled={setLegaleseEnabled} />}
       {step > 0 && <StepNav steps={STEPS} current={step} goTo={goTo} />}
 
-      <main style={{ flex: 1, padding: step === 0 ? '0' : '32px 24px', maxWidth: step === 0 ? '100%' : 900, margin: '0 auto', width: '100%' }}>
-        {step === 0 && <Landing onStart={() => setStep(1)} />}
-        {step === 1 && (
-          <IntakeForm
-            caseData={caseData} setCaseData={setCaseData}
-            onNext={goNext}
-            setIntakeResult={setIntakeResult}
-            setPrecedents={setPrecedents}
-            legaleseEnabled={legaleseEnabled}
-          />
-        )}
-        {step === 2 && (
-          <PrecedentsPanel
-            precedentsData={precedentsData} caseData={caseData}
-            legaleseEnabled={legaleseEnabled}
-            onNext={goNext} onBack={goBack}
-          />
-        )}
-        {step === 3 && (
-          <BatnaCalculator
-            caseData={caseData} intakeResult={intakeResult} precedentsData={precedentsData}
-            setBatnaResult={setBatnaResult}
-            legaleseEnabled={legaleseEnabled}
-            onNext={goNext} onBack={goBack}
-          />
-        )}
-        {step === 4 && (
-          <NegotiationArena
-            caseData={caseData} intakeResult={intakeResult} precedentsData={precedentsData}
-            setFinalSettlement={setFinalSettlement}
-            legaleseEnabled={legaleseEnabled}
-            onNext={goNext} onBack={goBack}
-          />
-        )}
-        {step === 5 && (
-          <SettlementDraft
-            caseData={caseData} intakeResult={intakeResult}
-            precedentsData={precedentsData}
-            legaleseEnabled={legaleseEnabled}
-            settlementAmount={finalSettlement || Math.round(caseData.amount * 0.625)}
-            onBack={goBack}
-          />
-        )}
+      <main style={{ flex: 1, padding: step === 0 ? '0' : '32px 24px', maxWidth: step === 0 ? '100%' : 900, margin: '0 auto', width: '100%', position: 'relative', zIndex: 10 }}>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={step}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+            style={{ width: '100%' }}
+          >
+            {step === 0 && <Landing onStart={() => setStep(1)} />}
+            {step === 1 && (
+              <IntakeForm
+                caseData={caseData} setCaseData={setCaseData}
+                onNext={goNext}
+                setIntakeResult={setIntakeResult}
+                setPrecedents={setPrecedents}
+                legaleseEnabled={legaleseEnabled}
+              />
+            )}
+            {step === 2 && (
+              <PrecedentsPanel
+                precedentsData={precedentsData} caseData={caseData}
+                legaleseEnabled={legaleseEnabled}
+                onNext={goNext} onBack={goBack}
+              />
+            )}
+            {step === 3 && (
+              <BatnaCalculator
+                caseData={caseData} intakeResult={intakeResult} precedentsData={precedentsData}
+                setBatnaResult={setBatnaResult}
+                legaleseEnabled={legaleseEnabled}
+                onNext={goNext} onBack={goBack}
+              />
+            )}
+            {step === 4 && (
+              <NegotiationArena
+                caseData={caseData} intakeResult={intakeResult} precedentsData={precedentsData}
+                setFinalSettlement={setFinalSettlement}
+                legaleseEnabled={legaleseEnabled}
+                onNext={goNext} onBack={goBack}
+              />
+            )}
+            {step === 5 && (
+              <SettlementDraft
+                caseData={caseData} intakeResult={intakeResult}
+                precedentsData={precedentsData}
+                legaleseEnabled={legaleseEnabled}
+                settlementAmount={finalSettlement || Math.round(caseData.amount * 0.625)}
+                onBack={goBack}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       <footer style={{ textAlign: 'center', padding: '24px', borderTop: '1px solid var(--border)', color: 'var(--text-muted)', fontSize: 12, fontFamily: 'var(--font-mono)' }}>
